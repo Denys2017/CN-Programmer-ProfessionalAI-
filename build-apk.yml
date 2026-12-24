@@ -1,0 +1,51 @@
+name: Build Android APK
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'CN_Programmer_Professional_AI.zip'
+      - '.github/workflows/build-apk.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Unpack project archive
+        run: |
+          test -f CN_Programmer_Professional_AI.zip
+          mkdir -p project
+          unzip -o CN_Programmer_Professional_AI.zip -d project
+          ROOT=$(find project -name capacitor.config.json -printf '%h\n' | head -n 1)
+          test -n "$ROOT"
+          echo "PROJECT_ROOT=$ROOT" >> "$GITHUB_ENV"
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install dependencies and generate Android project
+        working-directory: ${{ env.PROJECT_ROOT }}
+        run: |
+          npm install
+          npx cap add android
+          npx cap sync android
+      - name: Build debug APK
+        working-directory: ${{ env.PROJECT_ROOT }}/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: CN-Programmer-Professional-AI-debug-apk
+          path: ${{ env.PROJECT_ROOT }}/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
