@@ -1,0 +1,10 @@
+{
+  "name": "CN Programmer Professional AI",
+  "short_name": "CN Programmer",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0b1220",
+  "theme_color": "#101827",
+  "lang": "it",
+  "description": "Assistente CNC FANUC con AI e voce"
+}
