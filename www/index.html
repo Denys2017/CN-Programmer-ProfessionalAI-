@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827"><meta name="description" content="Assistente CNC FANUC con AI, voce e generazione ISO">
+<link rel="manifest" href="manifest.webmanifest"><title>CN Programmer Professional AI</title>
+<style>
+:root{--bg:#0b1220;--panel:#131e30;--panel2:#1b2940;--line:#2b3b55;--txt:#edf3fb;--muted:#a9b8cc;--accent:#39c6a5;--warn:#ffcc66;--blue:#58a6ff}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#0b1220,#101b2c);color:var(--txt);font:15px system-ui,Arial,sans-serif}
+header{padding:16px;background:#101827;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}h1{font-size:21px;margin:0}header p{margin:4px 0 0;color:var(--muted);font-size:12px}
+nav{display:flex;gap:7px;overflow:auto;padding:10px 12px;position:sticky;top:68px;background:#0d1727;z-index:4}
+nav button{white-space:nowrap;padding:9px 12px}.tab{display:none}.tab.active{display:block}
+main{max-width:1100px;margin:auto;padding:12px;display:grid;gap:12px}.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+h2{font-size:17px;margin:0 0 12px}h3{font-size:14px;margin:12px 0 8px}.hint{color:var(--muted);font-size:12px;line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+label{display:block;color:var(--muted);font-size:12px;margin-bottom:5px}
+input,select,textarea,button{font:inherit}input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:#0d1727;color:var(--txt);min-width:0}
+textarea{min-height:90px;resize:vertical}button{border:0;border-radius:9px;padding:11px 13px;font-weight:700;cursor:pointer}
+.primary{background:var(--accent);color:#06251f}.secondary{background:var(--panel2);color:var(--txt);border:1px solid var(--line)}.blue{background:#19395d;color:#dceeff}.danger{background:#442b2b;color:#ffd9d9}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.actions button{flex:1}
+.notice{border-left:3px solid var(--warn);padding:10px 12px;background:#2a251b;border-radius:7px;color:#ffe4ad;font-size:12px;line-height:1.5}
+.ok{border-left:3px solid var(--accent);padding:9px 11px;background:#122a29;border-radius:7px;color:#c9fff1;font-size:12px}
+#preview{max-width:100%;max-height:260px;display:none;margin-top:10px;border-radius:9px;border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse}th,td{padding:6px 4px;text-align:left;border-bottom:1px solid var(--line)}th{font-size:11px;color:var(--muted)}td input{padding:8px 5px}
+pre{white-space:pre;overflow:auto;background:#07101d;border:1px solid var(--line);border-radius:10px;padding:12px;color:#b8f5d9;font:12px/1.5 ui-monospace,monospace;min-height:150px}
+.chatlog{display:flex;flex-direction:column;gap:10px;max-height:52vh;overflow:auto;padding:4px}.msg{padding:11px 12px;border-radius:12px;max-width:95%;white-space:pre-wrap;line-height:1.45}.user{align-self:flex-end;background:#173c56}.assistant{align-self:flex-start;background:#1b2940;border:1px solid var(--line)}.system{color:var(--muted);font-size:12px;text-align:center}
+.pill{display:inline-block;background:#1b2940;border:1px solid var(--line);border-radius:30px;padding:4px 9px;font-size:11px;color:var(--muted)}
+.status{font-size:12px;color:var(--muted);margin-top:7px}.wide{grid-column:1/-1}
+@media(min-width:760px){main{grid-template-columns:1fr 1fr}.full{grid-column:1/-1}.chatlog{max-height:440px}}
+@media(max-width:420px){.grid3{grid-template-columns:1fr 1fr}h1{font-size:18px}}
+</style></head>
+<body>
+<header><h1>⚙️ CN Programmer Professional AI</h1><p>Doosan PUMA 3100LM · FANUC 0i-TF · Assistente tecnico e insegnante</p></header>
+<nav>
+<button class="secondary" data-tab="ai">AI Assistente</button><button class="secondary" data-tab="drawing">Disegno</button><button class="secondary" data-tab="cnc">Programmazione</button><button class="secondary" data-tab="machine">Macchina</button><button class="secondary" data-tab="settings">Impostazioni</button>
+</nav>
+<main>
+<section id="ai" class="tab active full">
+ <div class="card">
+  <h2>Assistente CNC · testo e voce</h2>
+  <div class="grid">
+   <div><label>Modalità</label><select id="aiMode"><option value="expert_teacher">Tecnico esperto + insegnante</option><option value="professional">Professionale (sintetica)</option><option value="teacher">Insegnante (passo passo)</option></select></div>
+   <div><label>Livello costo</label><select id="costMode"><option value="economy">Economico (scelta automatica)</option><option value="balanced">Bilanciato</option><option value="quality">Qualità prioritaria</option></select></div>
+  </div>
+  <div id="chatlog" class="chatlog" aria-live="polite"><div class="msg assistant">Ciao! Sono CN Programmer AI. Posso aiutarti con geometrie, calcoli, utensili e programmazione FANUC. Per iniziare, descrivi la lavorazione oppure allega un disegno. Ti spiegherò anche i passaggi quando serve.</div></div>
+  <label for="chatInput">Scrivi la tua richiesta</label><textarea id="chatInput" placeholder="Es. Analizza questo disegno e proponi una sequenza di tornitura..."></textarea>
+  <div class="actions"><button class="primary" id="sendAI">Invia all'AI</button><button class="secondary" id="voiceIn">🎙️ Dettatura</button><button class="secondary" id="voiceOut">🔊 Leggi ultima risposta</button></div>
+  <p id="voiceStatus" class="status">La voce usa le funzioni vocali disponibili nel browser/telefono.</p>
+ </div>
+</section>
+<section id="drawing" class="tab">
+ <div class="card">
+  <h2>Analisi disegno tecnico</h2>
+  <label for="drawingFile">Carica foto o PDF del disegno</label><input id="drawingFile" type="file" accept="image/*,application/pdf">
+  <img id="preview" alt="Anteprima disegno">
+  <p class="hint">L'AI può leggere le quote visibili e proporre una sequenza, ma ogni misura va verificata sul disegno originale. Non ricava una scala metrica affidabile da una semplice foto.</p>
+  <label for="drawingPrompt">Cosa vuoi sapere dal disegno?</label><textarea id="drawingPrompt">Analizza il disegno: elenca quote leggibili, geometrie, tolleranze, smussi, raggi e dati mancanti. Non inventare quote; segnala ogni dubbio. Proponi una sequenza di lavorazione al tornio FANUC.</textarea>
+  <div class="actions"><button class="primary" id="analyzeDrawing">Analizza con AI</button><button class="secondary" id="clearDrawing">Rimuovi allegato</button></div>
+  <div id="drawingStatus" class="status">Nessun file caricato.</div>
+ </div>
+</section>
+<section id="cnc" class="tab">
+ <div class="card">
+  <h2>Parametri e profilo X/Z</h2>
+  <div class="grid">
+   <div><label>Unità</label><select id="units"><option value="G21">Millimetri (G21)</option><option value="G20">Pollici (G20)</option></select></div>
+   <div><label>Diametro barra</label><input id="stock" type="number" step=".01" value="90"></div>
+   <div><label>Quantità (promemoria)</label><input id="qty" type="number" min="1" value="1"></div>
+   <div><label>Utensile/correttore</label><input id="tool" value="0101" maxlength="4"></div>
+   <div><label>Zero pezzo</label><input id="zero" value="G54"></div>
+   <div><label>Mandrino G97 RPM</label><input id="rpm" type="number" value="800"></div>
+   <div><label>Avanzamento mm/giro</label><input id="feed" type="number" step=".01" value=".20"></div>
+  </div>
+  <p class="hint">X è espresso in diametro. Punti di esempio modificabili; controlla sempre origine, orientamento utensile e geometria reale.</p>
+  <div style="overflow:auto"><table><thead><tr><th>#</th><th>X diametro</th><th>Z</th><th></th></tr></thead><tbody id="points"></tbody></table></div>
+  <div class="actions"><button class="secondary" id="addPoint">+ Punto</button><button class="secondary" id="resetPoints">Esempio</button></div>
+  <div class="actions"><button class="primary" id="generate">Genera bozza ISO</button><button class="secondary" id="downloadNC">Scarica .NC</button><button class="secondary" id="copyNC">Copia</button></div>
+  <pre id="output">(Inserisci il profilo e genera una bozza)</pre>
+  <div class="notice">La generazione integrata è una bozza lineare didattica. Non include ancora cicli certificati G71/G70, filettatura, gole o compensazione completa. Non eseguire il codice direttamente: verifica manuale, simulazione CAM/macchina e prova in sicurezza sono obbligatorie.</div>
+ </div>
+</section>
+<section id="machine" class="tab">
+ <div class="card">
+  <h2>Configurazione macchina</h2>
+  <div class="grid">
+   <div><label>Marca/modello</label><input id="machineName" value="Doosan PUMA 3100LM"></div>
+   <div><label>Controllo</label><input id="controller" value="FANUC 0i-TF"></div>
+   <div><label>Assi</label><input id="axes" value="X, Z, C"></div>
+   <div><label>Stazioni torretta</label><input id="stations" type="number" value="12"></div>
+   <div><label>Utensili attuali</label><input id="tooling" value="Utensili statici frontali"></div>
+   <div><label>Motorizzati</label><select id="liveTools"><option value="future">Predisposizione futura</option><option value="yes">Disponibili e configurati</option><option value="no">Non disponibili</option></select></div>
+  </div>
+  <h3>Note utensili / offset / materiali</h3><textarea id="machineNotes" placeholder="Inserisci utensili, geometrie, materiali, parametri già verificati..."></textarea>
+  <div class="actions"><button class="primary" id="saveMachine">Salva configurazione su questo dispositivo</button></div><p class="hint">La memoria locale resta su questo dispositivo/browser. La memoria cloud condivisa tra dispositivi richiederà autenticazione e database server in una fase successiva.</p>
+ </div>
+</section>
+<section id="settings" class="tab">
+ <div class="card">
+  <h2>Collegamento AI</h2>
+  <label for="apiUrl">Indirizzo server AI (URL HTTPS)</label><input id="apiUrl" type="url" placeholder="https://tuo-server.example.com">
+  <p class="hint">Non inserire mai la chiave OpenAI qui. La chiave deve rimanere come variabile segreta sul server.</p>
+  <div class="actions"><button class="primary" id="saveApi">Salva indirizzo</button><button class="secondary" id="testApi">Verifica collegamento</button></div><p id="apiStatus" class="status">Server non configurato.</p>
+  <h3>Costi e privacy</h3><p class="hint">Le chiamate API sono fatturate separatamente dall'abbonamento ChatGPT. Imposta limiti e avvisi sul provider. Il server di esempio limita dimensione file e richieste, ma per un uso pubblico servono autenticazione utente, HTTPS, monitoraggio e quote individuali.</p>
+  <div class="notice">L'AI non comanda la macchina CNC e non certifica la sicurezza del programma. La verifica collisioni richiede un simulatore geometrico dedicato con modello macchina, mandrino, torretta, utensili e staffaggio reali.</div>
+ </div>
+</section>
+</main>
+<footer class="hint" style="text-align:center;padding:15px">CN Programmer Professional AI · Prototipo tecnico · Verifica ogni programma prima dell'uso reale.</footer>
+<script>
+const $=id=>document.getElementById(id);
+let points=[{x:40,z:0},{x:40,z:-20},{x:30,z:-20},{x:30,z:-45}], drawingData=null, lastAnswer="";
+const defaultMachine={machineName:"Doosan PUMA 3100LM",controller:"FANUC 0i-TF",axes:"X, Z, C",stations:"12",tooling:"Utensili statici frontali",liveTools:"future",machineNotes:""};
+function setTab(id){document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x.id===id));document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("primary",x.dataset.tab===id));}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>setTab(b.dataset.tab));setTab("ai");
+function renderPoints(){const body=$("points");body.innerHTML="";points.forEach((p,i)=>{const tr=document.createElement("tr");tr.innerHTML=`<td>${i+1}</td><td><input type="number" step=".01" value="${p.x}" data-i="${i}" data-k="x"></td><td><input type="number" step=".01" value="${p.z}" data-i="${i}" data-k="z"></td><td><button class="secondary" data-del="${i}">×</button></td>`;body.appendChild(tr)});body.querySelectorAll("input").forEach(e=>e.onchange=()=>points[+e.dataset.i][e.dataset.k]=Number(e.value));body.querySelectorAll("[data-del]").forEach(e=>e.onclick=()=>{if(points.length>2){points.splice(+e.dataset.del,1);renderPoints()}})}
+renderPoints();$("addPoint").onclick=()=>{const p=points.at(-1);points.push({x:p.x,z:p.z-10});renderPoints()};$("resetPoints").onclick=()=>{points=[{x:40,z:0},{x:40,z:-20},{x:30,z:-20},{x:30,z:-45}];renderPoints()};
+function loadMachine(){let d={...defaultMachine};try{d={...d,...JSON.parse(localStorage.getItem("cnMachine")||"{}")}}catch{};Object.keys(d).forEach(k=>{if($(k))$(k).value=d[k]})}
+loadMachine();$("saveMachine").onclick=()=>{const d={};Object.keys(defaultMachine).forEach(k=>d[k]=$(k).value);localStorage.setItem("cnMachine",JSON.stringify(d));alert("Configurazione salvata su questo dispositivo.")};
+$("apiUrl").value=localStorage.getItem("cnApiUrl")||"";$("saveApi").onclick=()=>{localStorage.setItem("cnApiUrl",$("apiUrl").value.trim().replace(/\/$/,""));$("apiStatus").textContent="Indirizzo server salvato."};
+function addMessage(role,text){const d=document.createElement("div");d.className="msg "+role;d.textContent=text;$("chatlog").appendChild(d);$("chatlog").scrollTop=$("chatlog").scrollHeight}
+function machineContext(){const keys=["machineName","controller","axes","stations","tooling","liveTools","machineNotes"];return keys.map(k=>k+": "+$(k).value).join("\n")}
+async function callAI(text,file=null){const base=($("apiUrl").value||localStorage.getItem("cnApiUrl")||"").trim().replace(/\/$/,"");if(!base)throw new Error("Configura prima l'indirizzo del server AI nelle Impostazioni.");const payload={message:text,mode:$("aiMode").value,costMode:$("costMode").value,machine:machineContext(),history:[...$("chatlog").querySelectorAll(".msg")].slice(-9,-1).map(x=>({role:x.classList.contains("user")?"user":"assistant",content:x.textContent}))};if(file)payload.file=file;const r=await fetch(base+"/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});const data=await r.json().catch(()=>({}));if(!r.ok)throw new Error(data.error||"Errore del server AI ("+r.status+")");return data}
+$("sendAI").onclick=async()=>{const t=$("chatInput").value.trim();if(!t)return;addMessage("user",t);$("chatInput").value="";$("sendAI").disabled=true;$("sendAI").textContent="Elaborazione…";try{const d=await callAI(t,drawingData);lastAnswer=d.answer||"Nessuna risposta.";addMessage("assistant",lastAnswer);if(d.model)addMessage("system","Modello utilizzato: "+d.model)}catch(e){addMessage("assistant","Errore: "+e.message)}finally{$("sendAI").disabled=false;$("sendAI").textContent="Invia all'AI"}};
+$("drawingFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;if(f.size>12*1024*1024){alert("File massimo 12 MB.");e.target.value="";return}const data=await new Promise((res,rej)=>{const rd=new FileReader();rd.onload=()=>res(rd.result);rd.onerror=rej;rd.readAsDataURL(f)});drawingData={name:f.name,mimeType:f.type,dataUrl:data};$("drawingStatus").textContent="Caricato: "+f.name+" ("+(f.size/1024/1024).toFixed(1)+" MB)";if(f.type.startsWith("image/")){$("preview").src=data;$("preview").style.display="block"}else{$("preview").style.display="none"}};
+$("clearDrawing").onclick=()=>{drawingData=null;$("drawingFile").value="";$("preview").style.display="none";$("drawingStatus").textContent="Allegato rimosso."};
+$("analyzeDrawing").onclick=async()=>{if(!drawingData){alert("Carica prima una foto o un PDF.");return}const t=$("drawingPrompt").value.trim();$("drawingStatus").textContent="Analisi in corso…";try{const d=await callAI(t,drawingData);lastAnswer=d.answer;addMessage("user","[Analisi disegno: "+drawingData.name+"] "+t);addMessage("assistant",d.answer);$("drawingStatus").textContent="Analisi completata. Verifica quote e tolleranze sul disegno originale."}catch(e){$("drawingStatus").textContent="Errore: "+e.message}};
+$("voiceIn").onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){$("voiceStatus").textContent="Riconoscimento vocale non disponibile in questo browser.";return}const rec=new SR();rec.lang="it-IT";rec.interimResults=false;rec.onresult=e=>{$("chatInput").value=($("chatInput").value+" "+e.results[0][0].transcript).trim()};rec.onerror=e=>$("voiceStatus").textContent="Errore voce: "+e.error;rec.onstart=()=>$("voiceStatus").textContent="Ti ascolto…";rec.onend=()=>$("voiceStatus").textContent="Dettatura terminata.";rec.start()};
+$("voiceOut").onclick=()=>{if(!lastAnswer){alert("Non c'è ancora una risposta da leggere.");return}if(!("speechSynthesis"in window)){alert("Sintesi vocale non disponibile.");return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(lastAnswer);u.lang="it-IT";speechSynthesis.speak(u)};
+$("testApi").onclick=async()=>{const base=$("apiUrl").value.trim().replace(/\/$/,"");if(!base){$("apiStatus").textContent="Inserisci prima l'indirizzo del server.";return}try{const r=await fetch(base+"/health");const d=await r.json();$("apiStatus").textContent=r.ok?"Server raggiungibile: "+d.status:"Server non disponibile"}catch(e){$("apiStatus").textContent="Connessione fallita: "+e.message}};
+function generate(){const stock=Number($("stock").value),rpm=Number($("rpm").value),feed=Number($("feed").value),tool=$("tool").value.trim(),zero=$("zero").value.trim(),units=$("units").value;if(!points.length||points.some(p=>!Number.isFinite(p.x)||!Number.isFinite(p.z)||p.x<=0)){alert("Controlla coordinate X e Z.");return}if(!/^\d{4}$/.test(tool)){alert("Utensile/correttore a 4 cifre, es. 0101.");return}if(!zero||!Number.isFinite(stock)||stock<=0||rpm<=0||feed<=0){alert("Controlla barra, zero, giri e avanzamento.");return}const first=points[0];let lines=["%","(CN PROGRAMMER PROFESSIONAL AI - BOZZA DA VERIFICARE)","(TORNITURA ESTERNA - PROFILO LINEARE)",`(BARRA D=${stock.toFixed(2)} QTA PROMEMORIA=${$("qty").value})`,units,"G18 G40 G99",zero,`T${tool}`,`G97 S${rpm} M03`,"(VERIFICARE MANDRINO E CONFIGURAZIONE)","G00 X"+(stock+2).toFixed(3)+" Z2.000","(AVVICINAMENTO DIDATTICO: VERIFICARE DISTANZE E STAFFAGGIO)",`G00 X${first.x.toFixed(3)} Z${first.z.toFixed(3)}`,`G01 X${first.x.toFixed(3)} Z${first.z.toFixed(3)} F${feed.toFixed(3)}`];for(let i=1;i<points.length;i++)lines.push(`G01 X${points[i].x.toFixed(3)} Z${points[i].z.toFixed(3)}`);lines.push("G00 X"+(stock+5).toFixed(3),"G00 Z5.000","M05","M30","%");$("output").textContent=lines.join("\n")}
+$("generate").onclick=generate;$("downloadNC").onclick=()=>{const blob=new Blob([$("output").textContent+"\n"],{type:"text/plain"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="programma_CN_Programmer.nc";a.click();URL.revokeObjectURL(a.href)};$("copyNC").onclick=async()=>{try{await navigator.clipboard.writeText($("output").textContent);alert("Codice copiato.")}catch{alert("Copia non disponibile: seleziona il codice.")}};
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
+</script></body></html>
