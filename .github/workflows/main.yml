@@ -27,16 +27,26 @@ jobs:
           java-version: 17
 
       - name: Installa dipendenze
-        run: npm install
+        run: npm install --no-audit --no-fund
 
-      - name: Installa Capacitor Android
-        run: |
-          npm install @capacitor/core @capacitor/cli @capacitor/android
-          npx cap add android
+      - name: Installa Capacitor
+        run: npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
 
-      - name: Crea APK
+      - name: Controlla file dell'app
         run: |
-          npx cap sync android
+          test -f capacitor.config.json
+          test -f www/index.html
+          test -f www/manifest.webmanifest
+          test -f www/sw.js
+
+      - name: Crea progetto Android
+        run: npx cap add android
+
+      - name: Sincronizza progetto
+        run: npx cap sync android
+
+      - name: Compila APK
+        run: |
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
