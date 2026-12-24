@@ -1,0 +1,9 @@
+{
+  "appId": "it.cnprogrammer.professional",
+  "appName": "CN Programmer Professional AI",
+  "webDir": "web",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  }
+}
