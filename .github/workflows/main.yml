@@ -18,26 +18,24 @@ jobs:
       - name: Installa Node
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
 
       - name: Installa Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
+          java-version: 21
 
       - name: Installa dipendenze
         run: npm install --no-audit --no-fund
 
-      - name: Installa Capacitor
-        run: npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
-
-      - name: Controlla file dell'app
+      - name: Controlla file del progetto
         run: |
+          test -f package.json
           test -f capacitor.config.json
-          test -f www/index.html
-          test -f www/manifest.webmanifest
-          test -f www/sw.js
+          test -f web/index.html
+          test -f web/manifest.webmanifest
+          test -f web/sw.js
 
       - name: Crea progetto Android
         run: npx cap add android
